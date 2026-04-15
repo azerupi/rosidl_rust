@@ -204,14 +204,23 @@ impl rosidl_runtime_rs::Message for @(type_name) {
 @#
 @#    == UnboundedSequence ==
 @[    elif isinstance(member.type, UnboundedSequence)]@
+@[        if isinstance(member.type.value_type, BasicType)]@
+      @(get_rs_name(member.name)): msg.@(get_rs_name(member.name)).into(),
+@[        elif isinstance(member.type.value_type, UnboundedString) or isinstance(member.type.value_type, UnboundedWString)]@
       @(get_rs_name(member.name)): msg.@(get_rs_name(member.name))
           .into_iter()
-@[        if isinstance(member.type.value_type, UnboundedString) or isinstance(member.type.value_type, UnboundedWString)]@
           .map(|elem| elem.to_string())
-@[        elif isinstance(member.type.value_type, NamedType) or isinstance(member.type.value_type, NamespacedType)]@
-          .map(@(get_idiomatic_rs_type(member.type.value_type))::from_rmw_message)
-@[        end if]@
           .collect(),
+@[        elif isinstance(member.type.value_type, NamedType) or isinstance(member.type.value_type, NamespacedType)]@
+      @(get_rs_name(member.name)): msg.@(get_rs_name(member.name))
+          .into_iter()
+          .map(@(get_idiomatic_rs_type(member.type.value_type))::from_rmw_message)
+          .collect(),
+@[        else]@
+      @(get_rs_name(member.name)): msg.@(get_rs_name(member.name))
+          .into_iter()
+          .collect(),
+@[        end if]@
 @#
 @#
 @#    == UnboundedString + UnboundedWString ==
